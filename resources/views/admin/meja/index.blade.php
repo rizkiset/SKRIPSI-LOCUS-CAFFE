@@ -66,6 +66,8 @@
                                     <th class="px-6 py-4 font-bold tracking-widest">Kode & Nama</th>
                                     <th class="px-6 py-4 font-bold tracking-widest">Lokasi Area</th>
                                     <th class="px-6 py-4 font-bold tracking-widest text-center">Kapasitas</th>
+                                    <!-- BARU: Kolom Status -->
+                                    <th class="px-6 py-4 font-bold tracking-widest text-center">Status</th>
                                     <th class="px-6 py-4 font-bold tracking-widest text-center">Aksi</th>
                                 </tr>
                             </thead>
@@ -83,10 +85,29 @@
                                     <td class="px-6 py-4 text-center">
                                         <span class="bg-[#E8DCC4]/50 text-[#123F36] px-3 py-1 rounded-full text-xs font-bold">{{ $meja->kapasitas }} Orang</span>
                                     </td>
+                                    <!-- BARU: Sel Status -->
+                                    <td class="px-6 py-4 text-center">
+                                        @if($meja->is_maintenance)
+                                            <span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold">Maintenance</span>
+                                        @else
+                                            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">Aktif</span>
+                                        @endif
+                                    </td>
                                     <td class="px-6 py-4 text-center space-x-2">
                                         <button @click="editModalOpen = true; editData = { id: {{ $meja->id }}, area_id: '{{ $meja->area_id }}', nama: '{{ $meja->nama_meja }}', kode: '{{ $meja->kode_meja }}', kapasitas: '{{ $meja->kapasitas }}' }" class="text-[#123F36] hover:bg-[#E8DCC4] p-2 rounded-lg inline-flex transition">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                         </button>
+
+                                        <!-- BARU: Tombol Toggle Maintenance -->
+                                        <form action="{{ route('admin.meja.toggleMaintenance', $meja->id) }}" method="POST" class="inline-block"
+                                              onsubmit="return confirm('{{ $meja->is_maintenance ? 'Aktifkan kembali meja ini?' : 'Set meja ini ke status Maintenance?' }}');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" title="{{ $meja->is_maintenance ? 'Aktifkan kembali' : 'Set Maintenance' }}"
+                                                    class="{{ $meja->is_maintenance ? 'text-green-600 hover:bg-green-100' : 'text-orange-500 hover:bg-orange-100' }} p-2 rounded-lg inline-flex transition">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                            </button>
+                                        </form>
                                         
                                         <form action="{{ route('admin.meja.destroy', $meja->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus Meja ini?');">
                                             @csrf
@@ -99,7 +120,8 @@
                                 </tr>
                                 @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-8 text-center text-gray-500 font-medium">Belum ada data Meja.</td>
+                                    <!-- BARU: colspan 5 -> 6 karena ada kolom Status -->
+                                    <td colspan="6" class="px-6 py-8 text-center text-gray-500 font-medium">Belum ada data Meja.</td>
                                 </tr>
                                 @endforelse
                             </tbody>

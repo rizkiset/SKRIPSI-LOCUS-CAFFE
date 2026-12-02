@@ -84,4 +84,22 @@ class MejaController extends Controller
 
         return back()->with('success', 'Meja berhasil dihapus!');
     }
+
+    // BARU: Toggle status maintenance meja (on/off)
+    public function toggleMaintenance($id)
+    {
+        $meja = Meja::findOrFail($id);
+        $meja->is_maintenance = !$meja->is_maintenance;
+        $meja->save();
+
+        $statusText = $meja->is_maintenance ? 'maintenance' : 'aktif kembali';
+
+        // Catat log aktivitas
+        Activity::create([
+            'user_id'     => auth()->id(),
+            'description' => 'Mengubah status meja ' . $meja->nama_meja . ' (' . $meja->kode_meja . ') menjadi ' . $statusText
+        ]);
+
+        return back()->with('success', 'Meja ' . $meja->kode_meja . ' berhasil diubah menjadi ' . $statusText . '!');
+    }
 }

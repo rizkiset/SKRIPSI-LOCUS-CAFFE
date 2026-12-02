@@ -101,6 +101,8 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::post('/area/update-visual', [AreaController::class, 'updateVisual'])->name('area.updateVisual');
     Route::resource('area', AreaController::class);
     Route::resource('meja', MejaController::class);
+    // BARU: Toggle status maintenance meja
+    Route::patch('/meja/{id}/toggle-maintenance', [MejaController::class, 'toggleMaintenance'])->name('meja.toggleMaintenance');
     
     // 4. CRUD Master Data Menu (Termasuk Kategori Menu)
     Route::post('/menu-category', [MenuController::class, 'storeCategory'])->name('menu.storeCategory'); 

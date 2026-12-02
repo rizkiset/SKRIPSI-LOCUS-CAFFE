@@ -56,12 +56,19 @@
     dbAreas: @js($areas ?? []),
     dbMejas: @js($mejas ?? []),
 
+    // BARU: cek apakah meja sedang maintenance (untuk tampilan abu-abu di denah)
+    isMaintenance(kode) {
+        let meja = this.dbMejas[kode];
+        return meja ? !!meja.is_maintenance : false;
+    },
+
     editForm: {
         kode_meja: '',
         kode_area: '',
         nama_meja: '',
         nama_area: '',
         kapasitas: 4,
+        is_maintenance: false,
         gambar_area: '',
         fasilitas_1: '',
         fasilitas_2: '',
@@ -77,6 +84,7 @@
         this.editForm.nama_meja = meja ? meja.nama_meja : namaMejaDefault;
         this.editForm.nama_area = (area && area.nama_area) ? area.nama_area : namaAreaDefault;
         this.editForm.kapasitas = meja ? meja.kapasitas : 4;
+        this.editForm.is_maintenance = meja ? !!meja.is_maintenance : false;
 
         if (area && area.gambar) {
             this.editForm.gambar_area = '/storage/' + area.gambar;
@@ -163,12 +171,12 @@
                         <div class="col-start-1 col-span-2 row-start-1 row-span-5 area-box bg-indor">
                             <span class="area-title">Indor 3 & 4</span>
                             <div class="meja-container grid grid-cols-2 grid-rows-4 gap-1">
-                                <button @click="openEdit('IN34-01', 'MEJA 1', 'Indor 3 & 4', 'IN34')" class="meja-btn col-start-1 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('IN34-02', 'MEJA 2', 'Indor 3 & 4', 'IN34')" class="meja-btn col-start-2 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M2</span></button>
-                                <button @click="openEdit('IN34-03', 'MEJA 3', 'Indor 3 & 4', 'IN34')" class="meja-btn col-start-1 row-start-2"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M3</span></button>
-                                <button @click="openEdit('IN34-05', 'MEJA 5', 'Indor 3 & 4', 'IN34')" class="meja-btn col-start-1 row-start-3"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M5</span></button>
-                                <button @click="openEdit('IN34-06', 'MEJA 6', 'Indor 3 & 4', 'IN34')" class="meja-btn col-start-2 row-start-3"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M6</span></button>
-                                <button @click="openEdit('IN34-07', 'MEJA 7', 'Indor 3 & 4', 'IN34')" class="meja-btn col-start-1 row-start-4"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M7</span></button>
+                                <button @click="openEdit('IN34-01', 'MEJA 1', 'Indor 3 & 4', 'IN34')" :class="isMaintenance('IN34-01') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-1 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN34-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('IN34-02', 'MEJA 2', 'Indor 3 & 4', 'IN34')" :class="isMaintenance('IN34-02') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-2 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN34-02') ? 'bg-gray-500' : ''">M2</span></button>
+                                <button @click="openEdit('IN34-03', 'MEJA 3', 'Indor 3 & 4', 'IN34')" :class="isMaintenance('IN34-03') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-1 row-start-2"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN34-03') ? 'bg-gray-500' : ''">M3</span></button>
+                                <button @click="openEdit('IN34-05', 'MEJA 5', 'Indor 3 & 4', 'IN34')" :class="isMaintenance('IN34-05') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-1 row-start-3"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN34-05') ? 'bg-gray-500' : ''">M5</span></button>
+                                <button @click="openEdit('IN34-06', 'MEJA 6', 'Indor 3 & 4', 'IN34')" :class="isMaintenance('IN34-06') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-2 row-start-3"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN34-06') ? 'bg-gray-500' : ''">M6</span></button>
+                                <button @click="openEdit('IN34-07', 'MEJA 7', 'Indor 3 & 4', 'IN34')" :class="isMaintenance('IN34-07') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-1 row-start-4"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN34-07') ? 'bg-gray-500' : ''">M7</span></button>
                             </div>
                         </div>
 
@@ -176,9 +184,9 @@
                         <div class="col-start-1 col-span-2 row-start-6 row-span-3 area-box bg-indor">
                             <span class="area-title">Indor 2</span>
                             <div class="meja-container grid grid-cols-2 grid-rows-2 gap-1 px-1 pb-1">
-                                <button @click="openEdit('IN2-01', 'MEJA 1', 'Indor 2', 'IN2')" class="meja-btn col-start-1 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('IN2-02', 'MEJA 2', 'Indor 2', 'IN2')" class="meja-btn col-start-2 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M2</span></button>
-                                <button @click="openEdit('IN2-03', 'MEJA 3', 'Indor 2', 'IN2')" class="meja-btn col-start-1 row-start-2"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M3</span></button>
+                                <button @click="openEdit('IN2-01', 'MEJA 1', 'Indor 2', 'IN2')" :class="isMaintenance('IN2-01') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-1 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN2-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('IN2-02', 'MEJA 2', 'Indor 2', 'IN2')" :class="isMaintenance('IN2-02') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-2 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN2-02') ? 'bg-gray-500' : ''">M2</span></button>
+                                <button @click="openEdit('IN2-03', 'MEJA 3', 'Indor 2', 'IN2')" :class="isMaintenance('IN2-03') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-1 row-start-2"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN2-03') ? 'bg-gray-500' : ''">M3</span></button>
                             </div>
                         </div>
 
@@ -188,8 +196,8 @@
                         <div class="col-start-1 col-span-2 row-start-13 row-span-3 area-box bg-outdor">
                             <span class="area-title">Outdor 2</span>
                             <div class="meja-container grid grid-cols-1 grid-rows-2 gap-2 px-6">
-                                <button @click="openEdit('OUT2-01', 'MEJA 1', 'Outdor 2', 'OUT2')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('OUT2-02', 'MEJA 2', 'Outdor 2', 'OUT2')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M2</span></button>
+                                <button @click="openEdit('OUT2-01', 'MEJA 1', 'Outdor 2', 'OUT2')" :class="isMaintenance('OUT2-01') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT2-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('OUT2-02', 'MEJA 2', 'Outdor 2', 'OUT2')" :class="isMaintenance('OUT2-02') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT2-02') ? 'bg-gray-500' : ''">M2</span></button>
                             </div>
                         </div>
 
@@ -197,13 +205,13 @@
                         <div class="col-start-1 col-span-2 row-start-17 row-span-4 area-box bg-indor">
                             <span class="area-title">Indor 1</span>
                             <div class="meja-container grid grid-cols-2 grid-rows-4 gap-1">
-                                <button @click="openEdit('IN1-01', 'MEJA 1', 'Indor 1', 'IN1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('IN1-02', 'MEJA 2', 'Indor 1', 'IN1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M2</span></button>
-                                <button @click="openEdit('IN1-03', 'MEJA 3', 'Indor 1', 'IN1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M3</span></button>
-                                <button @click="openEdit('IN1-04', 'MEJA 4', 'Indor 1', 'IN1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M4</span></button>
-                                <button @click="openEdit('IN1-05', 'MEJA 5', 'Indor 1', 'IN1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M5</span></button>
-                                <button @click="openEdit('IN1-06', 'MEJA 6', 'Indor 1', 'IN1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M6</span></button>
-                                <button @click="openEdit('IN1-07', 'MEJA 7', 'Indor 1', 'IN1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M7</span></button>
+                                <button @click="openEdit('IN1-01', 'MEJA 1', 'Indor 1', 'IN1')" :class="isMaintenance('IN1-01') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN1-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('IN1-02', 'MEJA 2', 'Indor 1', 'IN1')" :class="isMaintenance('IN1-02') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN1-02') ? 'bg-gray-500' : ''">M2</span></button>
+                                <button @click="openEdit('IN1-03', 'MEJA 3', 'Indor 1', 'IN1')" :class="isMaintenance('IN1-03') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN1-03') ? 'bg-gray-500' : ''">M3</span></button>
+                                <button @click="openEdit('IN1-04', 'MEJA 4', 'Indor 1', 'IN1')" :class="isMaintenance('IN1-04') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN1-04') ? 'bg-gray-500' : ''">M4</span></button>
+                                <button @click="openEdit('IN1-05', 'MEJA 5', 'Indor 1', 'IN1')" :class="isMaintenance('IN1-05') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN1-05') ? 'bg-gray-500' : ''">M5</span></button>
+                                <button @click="openEdit('IN1-06', 'MEJA 6', 'Indor 1', 'IN1')" :class="isMaintenance('IN1-06') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN1-06') ? 'bg-gray-500' : ''">M6</span></button>
+                                <button @click="openEdit('IN1-07', 'MEJA 7', 'Indor 1', 'IN1')" :class="isMaintenance('IN1-07') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('IN1-07') ? 'bg-gray-500' : ''">M7</span></button>
                             </div>
                         </div>
 
@@ -213,14 +221,14 @@
                         <div class="col-start-4 col-span-5 row-start-1 row-span-5 area-box bg-semi-indor">
                             <span class="area-title">Semi Indor 3</span>
                             <div class="meja-container grid grid-cols-4 grid-rows-2 gap-2 px-4 pb-2">
-                                <button @click="openEdit('SI3-01', 'MEJA 1', 'Semi Indor 3', 'SI3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('SI3-05', 'MEJA 5', 'Semi Indor 3', 'SI3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M5</span></button>
-                                <button @click="openEdit('SI3-02', 'MEJA 2', 'Semi Indor 3', 'SI3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M2</span></button>
-                                <button @click="openEdit('SI3-06', 'MEJA 6', 'Semi Indor 3', 'SI3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M6</span></button>
-                                <button @click="openEdit('SI3-03', 'MEJA 3', 'Semi Indor 3', 'SI3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M3</span></button>
-                                <button @click="openEdit('SI3-07', 'MEJA 7', 'Semi Indor 3', 'SI3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M7</span></button>
-                                <button @click="openEdit('SI3-04', 'MEJA 4', 'Semi Indor 3', 'SI3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M4</span></button>
-                                <button @click="openEdit('SI3-08', 'MEJA 8', 'Semi Indor 3', 'SI3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M8</span></button>
+                                <button @click="openEdit('SI3-01', 'MEJA 1', 'Semi Indor 3', 'SI3')" :class="isMaintenance('SI3-01') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI3-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('SI3-05', 'MEJA 5', 'Semi Indor 3', 'SI3')" :class="isMaintenance('SI3-05') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI3-05') ? 'bg-gray-500' : ''">M5</span></button>
+                                <button @click="openEdit('SI3-02', 'MEJA 2', 'Semi Indor 3', 'SI3')" :class="isMaintenance('SI3-02') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI3-02') ? 'bg-gray-500' : ''">M2</span></button>
+                                <button @click="openEdit('SI3-06', 'MEJA 6', 'Semi Indor 3', 'SI3')" :class="isMaintenance('SI3-06') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI3-06') ? 'bg-gray-500' : ''">M6</span></button>
+                                <button @click="openEdit('SI3-03', 'MEJA 3', 'Semi Indor 3', 'SI3')" :class="isMaintenance('SI3-03') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI3-03') ? 'bg-gray-500' : ''">M3</span></button>
+                                <button @click="openEdit('SI3-07', 'MEJA 7', 'Semi Indor 3', 'SI3')" :class="isMaintenance('SI3-07') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI3-07') ? 'bg-gray-500' : ''">M7</span></button>
+                                <button @click="openEdit('SI3-04', 'MEJA 4', 'Semi Indor 3', 'SI3')" :class="isMaintenance('SI3-04') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI3-04') ? 'bg-gray-500' : ''">M4</span></button>
+                                <button @click="openEdit('SI3-08', 'MEJA 8', 'Semi Indor 3', 'SI3')" :class="isMaintenance('SI3-08') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI3-08') ? 'bg-gray-500' : ''">M8</span></button>
                             </div>
                         </div>
 
@@ -228,8 +236,8 @@
                         <div class="col-start-4 col-span-5 row-start-6 row-span-2 area-box bg-outdor">
                             <span class="area-title">Outdor 3</span>
                             <div class="meja-container grid grid-cols-2 grid-rows-1 gap-12 px-12 pb-2">
-                                <button @click="openEdit('OUT3-01', 'MEJA 1', 'Outdor 3', 'OUT3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('OUT3-02', 'MEJA 2', 'Outdor 3', 'OUT3')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M2</span></button>
+                                <button @click="openEdit('OUT3-01', 'MEJA 1', 'Outdor 3', 'OUT3')" :class="isMaintenance('OUT3-01') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT3-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('OUT3-02', 'MEJA 2', 'Outdor 3', 'OUT3')" :class="isMaintenance('OUT3-02') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT3-02') ? 'bg-gray-500' : ''">M2</span></button>
                             </div>
                         </div>
 
@@ -237,14 +245,14 @@
                         <div class="col-start-4 col-span-5 row-start-12 row-span-7 area-box bg-outdor">
                             <span class="area-title">Outdor 1</span>
                             <div class="meja-container grid grid-cols-2 grid-rows-4 gap-x-16 gap-y-2 px-12 pb-2">
-                                <button @click="openEdit('OUT1-01', 'MEJA 1', 'Outdor 1', 'OUT1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('OUT1-02', 'MEJA 2', 'Outdor 1', 'OUT1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M2</span></button>
-                                <button @click="openEdit('OUT1-03', 'MEJA 3', 'Outdor 1', 'OUT1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M3</span></button>
-                                <button @click="openEdit('OUT1-06', 'MEJA 6', 'Outdor 1', 'OUT1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M6</span></button>
-                                <button @click="openEdit('OUT1-05', 'MEJA 5', 'Outdor 1', 'OUT1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M5</span></button>
-                                <button @click="openEdit('OUT1-07', 'MEJA 7', 'Outdor 1', 'OUT1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M7</span></button>
-                                <button @click="openEdit('OUT1-08', 'MEJA 8', 'Outdor 1', 'OUT1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M8</span></button>
-                                <button @click="openEdit('OUT1-09', 'MEJA 9', 'Outdor 1', 'OUT1')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M9</span></button>
+                                <button @click="openEdit('OUT1-01', 'MEJA 1', 'Outdor 1', 'OUT1')" :class="isMaintenance('OUT1-01') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT1-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('OUT1-02', 'MEJA 2', 'Outdor 1', 'OUT1')" :class="isMaintenance('OUT1-02') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT1-02') ? 'bg-gray-500' : ''">M2</span></button>
+                                <button @click="openEdit('OUT1-03', 'MEJA 3', 'Outdor 1', 'OUT1')" :class="isMaintenance('OUT1-03') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT1-03') ? 'bg-gray-500' : ''">M3</span></button>
+                                <button @click="openEdit('OUT1-06', 'MEJA 6', 'Outdor 1', 'OUT1')" :class="isMaintenance('OUT1-06') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT1-06') ? 'bg-gray-500' : ''">M6</span></button>
+                                <button @click="openEdit('OUT1-05', 'MEJA 5', 'Outdor 1', 'OUT1')" :class="isMaintenance('OUT1-05') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT1-05') ? 'bg-gray-500' : ''">M5</span></button>
+                                <button @click="openEdit('OUT1-07', 'MEJA 7', 'Outdor 1', 'OUT1')" :class="isMaintenance('OUT1-07') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT1-07') ? 'bg-gray-500' : ''">M7</span></button>
+                                <button @click="openEdit('OUT1-08', 'MEJA 8', 'Outdor 1', 'OUT1')" :class="isMaintenance('OUT1-08') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT1-08') ? 'bg-gray-500' : ''">M8</span></button>
+                                <button @click="openEdit('OUT1-09', 'MEJA 9', 'Outdor 1', 'OUT1')" :class="isMaintenance('OUT1-09') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('OUT1-09') ? 'bg-gray-500' : ''">M9</span></button>
                             </div>
                         </div>
 
@@ -254,10 +262,10 @@
                         <div class="col-start-10 col-span-3 row-start-1 row-span-8 area-box bg-semi-indor">
                             <span class="area-title">Semi Indor 2</span>
                             <div class="meja-container grid grid-cols-1 grid-rows-4 gap-2 px-10 pb-4">
-                                <button @click="openEdit('SI2-01', 'MEJA 1', 'Semi Indor 2', 'SI2')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('SI2-02', 'MEJA 2', 'Semi Indor 2', 'SI2')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M2</span></button>
-                                <button @click="openEdit('SI2-03', 'MEJA 3', 'Semi Indor 2', 'SI2')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M3</span></button>
-                                <button @click="openEdit('SI2-04', 'MEJA 4', 'Semi Indor 2', 'SI2')" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label">M4</span></button>
+                                <button @click="openEdit('SI2-01', 'MEJA 1', 'Semi Indor 2', 'SI2')" :class="isMaintenance('SI2-01') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI2-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('SI2-02', 'MEJA 2', 'Semi Indor 2', 'SI2')" :class="isMaintenance('SI2-02') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI2-02') ? 'bg-gray-500' : ''">M2</span></button>
+                                <button @click="openEdit('SI2-03', 'MEJA 3', 'Semi Indor 2', 'SI2')" :class="isMaintenance('SI2-03') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI2-03') ? 'bg-gray-500' : ''">M3</span></button>
+                                <button @click="openEdit('SI2-04', 'MEJA 4', 'Semi Indor 2', 'SI2')" :class="isMaintenance('SI2-04') ? 'opacity-40 grayscale' : ''" class="meja-btn"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI2-04') ? 'bg-gray-500' : ''">M4</span></button>
                             </div>
                         </div>
 
@@ -265,9 +273,9 @@
                         <div class="col-start-10 col-span-3 row-start-9 row-span-4 area-box bg-semi-indor">
                             <span class="area-title">Semi Indor 1</span>
                             <div class="meja-container grid grid-cols-2 grid-rows-3 gap-2 px-2 pb-1">
-                                <button @click="openEdit('SI1-01', 'MEJA 1', 'Semi Indor 1', 'SI1')" class="meja-btn col-start-1 row-start-1 row-span-2 h-full"><div class="meja-icon-wrapper"><svg class="meja-icon" style="max-height:80%"><use href="#icon-table"></use></svg></div><span class="meja-label">M1</span></button>
-                                <button @click="openEdit('SI1-02', 'MEJA 2', 'Semi Indor 1', 'SI1')" class="meja-btn col-start-2 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" style="font-size:0.5rem">M2</span></button>
-                                <button @click="openEdit('SI1-03', 'MEJA 3', 'Semi Indor 1', 'SI1')" class="meja-btn col-start-2 row-start-2"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" style="font-size:0.5rem">M3</span></button>
+                                <button @click="openEdit('SI1-01', 'MEJA 1', 'Semi Indor 1', 'SI1')" :class="isMaintenance('SI1-01') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-1 row-start-1 row-span-2 h-full"><div class="meja-icon-wrapper"><svg class="meja-icon" style="max-height:80%"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI1-01') ? 'bg-gray-500' : ''">M1</span></button>
+                                <button @click="openEdit('SI1-02', 'MEJA 2', 'Semi Indor 1', 'SI1')" :class="isMaintenance('SI1-02') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-2 row-start-1"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI1-02') ? 'bg-gray-500' : ''" style="font-size:0.5rem">M2</span></button>
+                                <button @click="openEdit('SI1-03', 'MEJA 3', 'Semi Indor 1', 'SI1')" :class="isMaintenance('SI1-03') ? 'opacity-40 grayscale' : ''" class="meja-btn col-start-2 row-start-2"><div class="meja-icon-wrapper"><svg class="meja-icon"><use href="#icon-table"></use></svg></div><span class="meja-label" :class="isMaintenance('SI1-03') ? 'bg-gray-500' : ''" style="font-size:0.5rem">M3</span></button>
                                 <div class="col-start-1 col-span-2 row-start-3 bg-[#123F36] flex items-center justify-center text-[#E8DCC4] font-bold text-[0.65rem] tracking-widest rounded shadow-sm">FOTOBOTH</div>
                             </div>
                         </div>
@@ -328,6 +336,18 @@
                     <div>
                         <label class="block text-sm font-bold text-[#123F36] mb-1">Kapasitas Kursi (Orang)</label>
                         <input type="number" name="kapasitas" x-model="editForm.kapasitas" min="1" required class="w-full bg-[#F9F7F2] border border-[#E8DCC4] text-[#123F36] rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#123F36] text-sm font-bold">
+                    </div>
+
+                    <!-- BARU: Toggle Status Maintenance Meja -->
+                    <div class="flex items-center justify-between bg-orange-50 border border-orange-200 rounded-xl px-4 py-3">
+                        <div class="pr-4">
+                            <p class="text-sm font-bold text-orange-700">Status Maintenance</p>
+                            <p class="text-xs text-orange-600">Jika aktif, meja ini tidak bisa dipesan pelanggan.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                            <input type="checkbox" name="is_maintenance" value="1" x-model="editForm.is_maintenance" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-300 rounded-full peer-checked:bg-orange-500 transition relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
                     </div>
                 </div>
                 

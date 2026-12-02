@@ -13,7 +13,13 @@ class Meja extends Model
         'area_id', 
         'nama_meja', 
         'kode_meja', 
-        'kapasitas'
+        'kapasitas',
+        'is_maintenance' // BARU
+    ];
+
+    // BARU
+    protected $casts = [
+        'is_maintenance' => 'boolean',
     ];
 
     public function area()

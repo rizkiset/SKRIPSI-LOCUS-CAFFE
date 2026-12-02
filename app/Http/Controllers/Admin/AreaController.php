@@ -34,6 +34,7 @@ class AreaController extends Controller
             'fasilitas_1'      => 'nullable|string|max:255',
             'fasilitas_2'      => 'nullable|string|max:255',
             'fasilitas_3'      => 'nullable|string|max:255',
+            'is_maintenance'   => 'nullable|boolean', // BARU
         ]);
 
         $area = Area::firstOrCreate(
@@ -69,6 +70,12 @@ class AreaController extends Controller
         if ($request->filled('nama_meja')) {
             $meja->nama_meja = $request->nama_meja;
         }
+
+        // BARU: Status maintenance meja (checkbox tidak terkirim jika tidak dicentang => false)
+        $maintenanceBaru  = $request->boolean('is_maintenance');
+        $statusBerubah    = (bool) $meja->is_maintenance !== $maintenanceBaru;
+        $meja->is_maintenance = $maintenanceBaru;
+
         $meja->save();
 
         // Catat log aktivitas
@@ -76,6 +83,14 @@ class AreaController extends Controller
             'user_id'     => auth()->id(),
             'description' => 'Memperbarui detail visual & fasilitas Area ' . $area->nama_area . ' (Meja: ' . $meja->kode_meja . ')'
         ]);
+
+        // BARU: Catat log khusus jika status maintenance berubah
+        if ($statusBerubah) {
+            Activity::create([
+                'user_id'     => auth()->id(),
+                'description' => 'Mengubah status meja ' . $meja->nama_meja . ' (' . $meja->kode_meja . ') menjadi ' . ($maintenanceBaru ? 'maintenance' : 'aktif kembali')
+            ]);
+        }
 
         return back()->with('success', 'Detail visual meja & fasilitas berhasil disimpan ke database!');
     }

@@ -55,16 +55,23 @@
     fasilitas_3: '',
     
     isCurrentTableBooked: false,
+    isCurrentTableMaintenance: false,
     availableAgainTime: '',
     
     dbAreas: @js($areas ?? []),
     dbMejas: @js($mejasKeyed ?? []),
     bookedTables: @js($bookedTables ?? []),
+    maintenanceTables: @js($maintenanceTables ?? []),
+
+    isMaintenance(kodeMeja) {
+        return this.maintenanceTables[kodeMeja] === true;
+    },
 
     isBooked(kodeMeja) {
         let meja = this.dbMejas[kodeMeja];
         let mejaId = meja ? meja.id : kodeMeja;
-        return (this.bookedTables[mejaId] !== undefined || this.bookedTables[kodeMeja] !== undefined);
+        return (this.bookedTables[mejaId] !== undefined || this.bookedTables[kodeMeja] !== undefined)
+            || this.isMaintenance(kodeMeja);
     },
 
     openTable(kodeMeja, namaMejaDefault, namaAreaDefault, kodeAreaGroup) {
@@ -74,6 +81,7 @@
 
         let mejaId = meja ? meja.id : kodeMeja;
         this.isCurrentTableBooked = this.isBooked(kodeMeja);
+        this.isCurrentTableMaintenance = this.isMaintenance(kodeMeja);
         this.availableAgainTime = this.bookedTables[mejaId] || this.bookedTables[kodeMeja] || '';
 
         this.selectedMeja = {
@@ -323,8 +331,16 @@
                 </div>
             </div>
 
+            <!-- BARU: KONDISI JIKA MEJA SEDANG MAINTENANCE -->
+            <template x-if="isCurrentTableMaintenance">
+                <div class="bg-orange-50 border border-orange-200 text-orange-700 p-6 rounded-2xl text-center space-y-2">
+                    <p class="font-extrabold text-lg">🛠️ Meja Sedang Maintenance</p>
+                    <p class="text-sm">Meja ini sedang dalam perawatan dan belum dapat dipesan. Silakan pilih meja lain.</p>
+                </div>
+            </template>
+
             <!-- KONDISI JIKA MEJA SUDAH DIPESAN (BOOKED) -->
-            <template x-if="isCurrentTableBooked">
+            <template x-if="isCurrentTableBooked && !isCurrentTableMaintenance">
                 <div class="bg-red-50 border border-red-200 text-red-700 p-6 rounded-2xl text-center space-y-2">
                     <p class="font-extrabold text-lg">⚠️ Meja Tidak Tersedia</p>
                     <p class="text-sm">Meja ini sudah dipesan orang lain pada jam tersebut dan baru akan tersedia kembali pukul <strong x-text="availableAgainTime" class="underline"></strong> WIB (termasuk jeda waktu pembersihan/cleaning <strong>{{ $cleaningBuffer ?? 5 }} menit</strong>).</p>

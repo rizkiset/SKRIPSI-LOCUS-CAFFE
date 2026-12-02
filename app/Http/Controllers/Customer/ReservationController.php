@@ -54,8 +54,7 @@ class ReservationController extends Controller
 
         return view('reservation.step1', compact('areas', 'mejasKeyed', 'dbCategories', 'dbMenus'));
     }
-
-    // Page 2: Menampilkan form penentuan waktu
+// Page 2: Menampilkan form penentuan waktu
     public function stepTwo()
     {
         // Ambil jam operasional dari pengaturan Super Admin (format H:i)
@@ -69,11 +68,13 @@ class ReservationController extends Controller
     public function storeStepTwo(Request $request)
     {
         $request->validate([
-            'tanggal'        => 'required|date|after_or_equal:today',
+            // DIUBAH: minimal besok (H+1), reservasi hari ini tidak diperbolehkan
+            'tanggal'        => 'required|date|after_or_equal:tomorrow',
             'jam_kedatangan' => 'required|date_format:H:i',
             'jam_selesai'    => 'required|date_format:H:i|after:jam_kedatangan',
         ], [
-            'tanggal.after_or_equal'    => 'Tanggal reservasi tidak boleh menggunakan tanggal yang sudah lewat.',
+            // DIUBAH: pesan error menyesuaikan aturan baru
+            'tanggal.after_or_equal'    => 'Reservasi minimal dilakukan 1 hari sebelumnya. Silakan pilih tanggal mulai besok.',
             'jam_kedatangan.date_format' => 'Format jam kedatangan tidak valid.',
             'jam_selesai.date_format'    => 'Format jam selesai tidak valid.',
             'jam_selesai.after'          => 'Jam selesai harus lebih besar / setelah jam kedatangan.',
@@ -100,7 +101,7 @@ class ReservationController extends Controller
 
         return redirect()->route('reservation.step3');
     }
-
+    
     // Page 3: Menampilkan Pemilihan Lokasi & Meja dengan Pengecekan Bentrok Waktu & Jeda Cleaning Soft-Code
     public function stepThree()
     {
@@ -143,7 +144,13 @@ class ReservationController extends Controller
             }
         }
 
-        return view('reservation.step3', compact('areas', 'mejasKeyed', 'bookedTables', 'cleaningBuffer'));
+        // BARU: Daftar meja yang sedang maintenance (diset oleh Admin)
+        $maintenanceTables = $mejas->where('is_maintenance', true)
+            ->mapWithKeys(fn ($m) => [$m->kode_meja => true])
+            ->toArray();
+
+        // BARU: 'maintenanceTables' ditambahkan ke compact
+        return view('reservation.step3', compact('areas', 'mejasKeyed', 'bookedTables', 'cleaningBuffer', 'maintenanceTables'));
     }
 
     // Memproses data Meja dari Page 3
@@ -153,11 +160,17 @@ class ReservationController extends Controller
             'meja_id' => 'required'
         ]);
 
+        // BARU: Validasi server-side, tolak jika meja sedang maintenance
+        $meja = Meja::find($request->meja_id);
+        if ($meja && $meja->is_maintenance) {
+            return redirect()->route('reservation.step3')
+                ->with('error', 'Maaf, meja tersebut sedang dalam perawatan (maintenance) dan tidak dapat dipesan.');
+        }
+
         session(['reservation.meja_id' => $request->meja_id]);
 
         return redirect()->route('reservation.step4');
     }
-
     // Page 4: Menampilkan Pemesanan Menu
     public function stepFour()
     {
