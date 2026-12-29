@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendReservationInvoiceJob;
 use App\Models\Reservation;
 use App\Models\Setting;
 use Illuminate\Http\Request;
@@ -71,6 +72,10 @@ class MidtransCallbackController extends Controller
             }
 
             $reservation->save();
+
+            if ($isPaid && empty($reservation->wa_invoice_sent_at)) {
+                SendReservationInvoiceJob::dispatch($reservation->id);
+            }
 
             return response()->json(['success' => true]);
         } catch (\Exception $e) {

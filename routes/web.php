@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 // Import Controller untuk Publik/Customer
 use App\Http\Controllers\Customer\ReservationController;
 use App\Http\Controllers\OperationalValidationController;
+use App\Http\Controllers\InvoiceDownloadController;
 
 
 // Import Controller untuk Autentikasi
@@ -51,7 +52,10 @@ Route::get('/reservasi/pembayaran', [ReservationController::class, 'stepSeven'])
 Route::post('/reservasi/konfirmasi-bayar', [ReservationController::class, 'confirmPayment'])->name('reservation.confirm_payment');
 Route::get('/reservasi/invoice/{invoiceId}/download', [ReservationController::class, 'downloadInvoice'])->name('reservation.invoice.download');
 
-
+Route::get('/invoice/{invoice}/pdf', [InvoiceDownloadController::class, 'download'])
+    ->name('invoice.download')
+    ->middleware('signed');
+    
 /*
 |--------------------------------------------------------------------------
 | WEBHOOK MIDTRANS (PUBLIK - TANPA LOGIN, TANPA CSRF)

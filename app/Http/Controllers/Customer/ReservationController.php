@@ -470,6 +470,10 @@ class ReservationController extends Controller
 
                 $reservation->save();
 
+                if (empty($reservation->wa_invoice_sent_at)) {
+                    \App\Jobs\SendReservationInvoiceJob::dispatch($reservation->id);
+                }
+
                 return response()->json(['success' => true]);
             }
 
@@ -490,96 +494,8 @@ class ReservationController extends Controller
     // [PERUBAHAN] Method handleNotification dihapus.
     // Webhook sekarang ditangani oleh App\Http\Controllers\Api\MidtransCallbackController@handle
 
-    public function downloadInvoice($invoiceId)
+    public function downloadInvoice($invoiceId, \App\Services\InvoicePdfService $pdfService)
     {
-        $reservation = Reservation::with(['meja.area'])
-            ->where('invoice_id', $invoiceId)
-            ->first();
-
-        $sessionData = session('reservation', []);
-
-        // [PERUBAHAN] Cari meja: meja_id bisa berisi id (angka) atau kode_meja (mis. IN34-01)
-        $meja = null;
-        if ($reservation && !empty($reservation->meja_id)) {
-            $meja = Meja::with('area')->where('kode_meja', $reservation->meja_id)->first();
-
-            if (!$meja && is_numeric($reservation->meja_id)) {
-                $meja = Meja::with('area')->find($reservation->meja_id);
-            }
-
-            if (!$meja) {
-                $meja = $reservation->meja; // fallback ke relasi model
-            }
-        }
-
-        // Ambil daftar menu secara fleksibel (dari relasi model, kolom JSON, atau session)
-        $rawItems = [];
-        if ($reservation) {
-            foreach (['reservationItems', 'details', 'menus'] as $rel) {
-                if (method_exists($reservation, $rel)) {
-                    $reservation->load($rel);
-                    $rawItems = $reservation->$rel;
-                    break;
-                }
-            }
-
-            if (empty($rawItems) || count($rawItems) === 0) {
-                foreach (['items', 'menu_items', 'menus', 'orders', 'pesanan', 'cart'] as $col) {
-                    $val = $reservation->getAttribute($col);
-                    if (!empty($val)) {
-                        $rawItems = is_string($val) ? json_decode($val, true) : $val;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (empty($rawItems)) {
-            $rawItems = $sessionData['cart'] ?? $sessionData['items'] ?? $sessionData['menus'] ?? [];
-        }
-
-        $orderedItems = [];
-        foreach ($rawItems as $item) {
-            if (is_object($item)) {
-                $menuObj = $item->menu ?? null;
-                $orderedItems[] = [
-                    'name'  => $menuObj->name ?? $menuObj->nama_menu ?? $item->name ?? $item->nama_menu ?? $item->menu_name ?? 'Menu',
-                    'qty'   => (int) ($item->quantity ?? $item->qty ?? $item->jumlah ?? 1),
-                    'price' => (float) ($item->price ?? $item->harga ?? $menuObj->price ?? $menuObj->harga ?? 0),
-                ];
-            } elseif (is_array($item)) {
-                $orderedItems[] = [
-                    'name'  => $item['name'] ?? $item['nama_menu'] ?? $item['menu_name'] ?? 'Menu',
-                    'qty'   => (int) ($item['qty'] ?? $item['quantity'] ?? $item['jumlah'] ?? 1),
-                    'price' => (float) ($item['price'] ?? $item['harga'] ?? 0),
-                ];
-            }
-        }
-
-        $cafeName  = Setting::getValue('cafe_name', 'Locus Caffe');
-        $cafeLogo  = Setting::getValue('cafe_logo');
-        $dpPercent = (int) Setting::getValue('dp_percentage', 50);
-
-        // Konversi logo ke Base64 agar tidak deadlock saat memakai php artisan serve
-        $logoBase64 = null;
-        if (!empty($cafeLogo) && file_exists(public_path('storage/' . $cafeLogo))) {
-            $path = public_path('storage/' . $cafeLogo);
-            $type = pathinfo($path, PATHINFO_EXTENSION);
-            $data = file_get_contents($path);
-            $logoBase64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
-        }
-
-        $pdf = Pdf::loadView('reservation.invoice_pdf', [
-            'invoiceId'    => $invoiceId,
-            'reservation'  => $reservation,
-            'meja'         => $meja, // [PERUBAHAN] kirim data meja + area ke template PDF
-            'orderedItems' => $orderedItems,
-            'sessionData'  => $sessionData,
-            'cafeName'     => $cafeName,
-            'logoBase64'   => $logoBase64,
-            'dpPercent'    => $dpPercent,
-        ])->setPaper('a5', 'portrait');
-
-        return $pdf->download('Invoice-' . $invoiceId . '.pdf');
+        return $pdfService->streamDownload($invoiceId, session('reservation', []));
     }
 }

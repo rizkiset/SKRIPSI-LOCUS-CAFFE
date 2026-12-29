@@ -37,6 +37,10 @@ class Reservation extends Model
         'payment_expires_at',
         'paid_at',
         'pelunasan_at',
+        // --- Notifikasi WA Invoice ---
+        'wa_invoice_sent_at',
+        'wa_invoice_status',
+        'wa_invoice_error',
     ];
 
     protected $casts = [
@@ -45,6 +49,7 @@ class Reservation extends Model
         'payment_expires_at'      => 'datetime',
         'paid_at'                 => 'datetime',
         'pelunasan_at'            => 'datetime',
+        'wa_invoice_sent_at'      => 'datetime',
     ];
 
     protected static function booted(): void

@@ -42,4 +42,10 @@ return [
         'is_production' => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    'whatsapp' => [
+    'driver'   => env('WA_DRIVER', 'log'),
+    'endpoint' => env('WA_ENDPOINT', 'https://api.fonnte.com/send'),
+    'token'    => env('WA_TOKEN'),
+],
+
 ];
