@@ -43,9 +43,11 @@ return [
     ],
 
     'whatsapp' => [
-    'driver'   => env('WA_DRIVER', 'log'),
-    'endpoint' => env('WA_ENDPOINT', 'https://api.fonnte.com/send'),
-    'token'    => env('WA_TOKEN'),
-],
+        'driver'            => env('WA_DRIVER', 'log'),
+        'endpoint'          => env('WA_ENDPOINT', 'https://api.fonnte.com/send'),
+        'token'             => env('WA_TOKEN'),
+        'fonnte_send_file'  => filter_var(env('WA_FONNTE_SEND_FILE', true), FILTER_VALIDATE_BOOLEAN),
+        'download_base_url' => env('WA_DOWNLOAD_BASE_URL'),
+    ],
 
 ];

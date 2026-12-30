@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendReservationInvoiceJob;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use App\Models\Area;
@@ -13,6 +14,7 @@ use App\Models\Reservation;
 use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Midtrans\Config;
 use Midtrans\Snap;
@@ -434,16 +436,22 @@ class ReservationController extends Controller
     {
         $invoiceId = $request->input('invoice_id') ?? session('reservation.invoice_id');
 
-        $reservation = $invoiceId
-            ? Reservation::where('invoice_id', $invoiceId)->first()
-            : null;
+        if (!$invoiceId) {
+            return response()->json(['success' => false, 'message' => 'Reservasi tidak ditemukan'], 404);
+        }
+
+        $reservation = Reservation::where('invoice_id', $invoiceId)->first();
 
         if (!$reservation) {
             return response()->json(['success' => false, 'message' => 'Reservasi tidak ditemukan'], 404);
         }
 
-        // Jika sudah Lunas (misalnya sudah diubah oleh webhook), langsung sukses
+        // Jika sudah Lunas (misalnya sudah diubah oleh webhook), pastikan job tetap terkirim jika belum
         if ($reservation->status === 'Lunas') {
+            if (empty($reservation->wa_invoice_sent_at) && $reservation->wa_invoice_status !== 'sent') {
+                SendReservationInvoiceJob::dispatch($reservation->id)->afterCommit();
+            }
+
             return response()->json(['success' => true]);
         }
 
@@ -461,17 +469,33 @@ class ReservationController extends Controller
                 || ($transactionStatus === 'capture' && $fraudStatus === 'accept');
 
             if ($isPaid) {
-                $reservation->status = 'Lunas';
-                $reservation->paid_at = now();
+                $shouldDispatchInvoice = false;
 
-                if (\Illuminate\Support\Facades\Schema::hasColumn('reservations', 'payment_status')) {
-                    $reservation->payment_status = 'paid';
-                }
+                DB::transaction(function () use ($reservation, &$shouldDispatchInvoice) {
+                    $locked = Reservation::where('id', $reservation->id)
+                        ->lockForUpdate()
+                        ->first();
 
-                $reservation->save();
+                    if (!$locked) {
+                        return;
+                    }
 
-                if (empty($reservation->wa_invoice_sent_at)) {
-                    \App\Jobs\SendReservationInvoiceJob::dispatch($reservation->id);
+                    $locked->status = 'Lunas';
+                    $locked->paid_at = $locked->paid_at ?? now();
+
+                    if (Schema::hasColumn('reservations', 'payment_status')) {
+                        $locked->payment_status = 'paid';
+                    }
+
+                    $locked->save();
+
+                    if (empty($locked->wa_invoice_sent_at) && $locked->wa_invoice_status !== 'sent') {
+                        $shouldDispatchInvoice = true;
+                    }
+                });
+
+                if ($shouldDispatchInvoice) {
+                    SendReservationInvoiceJob::dispatch($reservation->id)->afterCommit();
                 }
 
                 return response()->json(['success' => true]);

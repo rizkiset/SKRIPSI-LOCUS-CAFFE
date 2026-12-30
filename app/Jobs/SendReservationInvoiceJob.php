@@ -38,7 +38,9 @@ class SendReservationInvoiceJob implements ShouldQueue
                 return null;
             }
 
-            if ($res->status !== 'Lunas' || !empty($res->wa_invoice_sent_at)) {
+            $alreadySent = !empty($res->wa_invoice_sent_at) || $res->wa_invoice_status === 'sent';
+
+            if ($res->status !== 'Lunas' || $alreadySent) {
                 return null;
             }
 
@@ -67,7 +69,7 @@ class SendReservationInvoiceJob implements ShouldQueue
         } catch (Throwable $e) {
             $reservation->update([
                 'wa_invoice_status' => 'failed',
-                'wa_invoice_error'  => $e->getMessage(),
+                'wa_invoice_error'  => mb_substr($e->getMessage(), 0, 1000),
             ]);
 
             Log::error("Gagal kirim WA invoice {$reservation->invoice_id}: " . $e->getMessage());

@@ -119,20 +119,27 @@ class WhatsAppMarketingService
         $overrideBaseUrl = rtrim((string) config('services.whatsapp.download_base_url', ''), '/');
 
         if (Route::has('invoice.download')) {
-            $signedUrl = URL::temporarySignedRoute(
+            if ($overrideBaseUrl !== '') {
+                $previousRoot = URL::formatRoot('', $overrideBaseUrl);
+                URL::forceRootUrl($overrideBaseUrl);
+
+                try {
+                    return URL::temporarySignedRoute(
+                        'invoice.download',
+                        now()->addDays(7),
+                        ['invoice' => $reservation->invoice_id]
+                    );
+                } finally {
+                    URL::forceRootUrl(null);
+                    unset($previousRoot);
+                }
+            }
+
+            return URL::temporarySignedRoute(
                 'invoice.download',
                 now()->addDays(7),
                 ['invoice' => $reservation->invoice_id]
             );
-
-            if ($overrideBaseUrl !== '') {
-                $currentBaseUrl = rtrim((string) config('app.url'), '/');
-                if ($currentBaseUrl !== '' && str_starts_with($signedUrl, $currentBaseUrl)) {
-                    return $overrideBaseUrl . substr($signedUrl, strlen($currentBaseUrl));
-                }
-            }
-
-            return $signedUrl;
         }
 
         $baseUrl = $overrideBaseUrl !== ''
