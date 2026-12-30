@@ -24,9 +24,9 @@ class NewReservationPushNotification extends Notification
         return (new WebPushMessage)
             ->title('Reservasi Baru Masuk!')
             ->icon('/favicon.ico')
-            ->body("Kode: {$this->reservation->kode_booking} - {$this->reservation->nama} (DP Belum Bayar)")
+            ->body("Invoice: {$this->reservation->invoice_id} - {$this->reservation->nama_pemesan} (DP Belum Bayar)")
             ->data([
-                'url' => url('/admin/dashboard'), // sesuaikan dengan route daftar reservasi kamu
+                'url' => url('/admin/daftar-reservasi'),
             ])
             ->options(['TTL' => 60]);
     }
