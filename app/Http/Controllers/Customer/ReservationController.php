@@ -12,13 +12,15 @@ use App\Models\MenuCategory;
 use App\Models\Menu;
 use App\Models\Reservation;
 use App\Models\Setting;
+use App\Models\User;
+use App\Notifications\NewReservationPushNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Midtrans\Config;
 use Midtrans\Snap;
-use Midtrans\Notification;
 
 class ReservationController extends Controller
 {
@@ -345,13 +347,22 @@ class ReservationController extends Controller
             }
         }
 
+        try {
+            $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new NewReservationPushNotification($reservation));
+            }
+        } catch (\Throwable $e) {
+            Log::error('WebPush reservasi baru gagal: ' . $e->getMessage());
+        }
+
         // Generate Midtrans Snap Token secara dinamis
         $snapToken = null;
         try {
-            \Midtrans\Config::$serverKey = config('services.midtrans.server_key');
-            \Midtrans\Config::$isProduction = (bool) config('services.midtrans.is_production', false);
-            \Midtrans\Config::$isSanitized = true;
-            \Midtrans\Config::$is3ds = true;
+            Config::$serverKey = config('services.midtrans.server_key');
+            Config::$isProduction = (bool) config('services.midtrans.is_production', false);
+            Config::$isSanitized = true;
+            Config::$is3ds = true;
 
             $params = [
                 'transaction_details' => [
@@ -369,7 +380,7 @@ class ReservationController extends Controller
                 ],
             ];
 
-            $snapToken = \Midtrans\Snap::getSnapToken($params);
+            $snapToken = Snap::getSnapToken($params);
         } catch (\Exception $e) {
             Log::error("Midtrans Snap Error: " . $e->getMessage());
         }
@@ -456,8 +467,8 @@ class ReservationController extends Controller
         }
 
         try {
-            \Midtrans\Config::$serverKey = config('services.midtrans.server_key');
-            \Midtrans\Config::$isProduction = (bool) config('services.midtrans.is_production', false);
+            Config::$serverKey = config('services.midtrans.server_key');
+            Config::$isProduction = (bool) config('services.midtrans.is_production', false);
 
             $status = \Midtrans\Transaction::status($invoiceId);
             $trx = is_array($status) ? (object) $status : $status;

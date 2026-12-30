@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Dashboard - Locus Caffe Admin</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -112,6 +113,10 @@
                         <span class="text-gray-300">|</span>
                         <span>Penerima Ops: <strong class="text-[#123F36]">{{ $waOperasional ?: 'Belum diset' }}</strong></span>
                     </div>
+                    <button type="button" id="btn-enable-push"
+                            class="rounded-xl bg-[#123F36] px-3 py-1.5 text-xs font-bold text-[#E8DCC4] hover:bg-[#1C5348] transition">
+                        Aktifkan Notif
+                    </button>
                     <button onclick="window.location.reload()" title="Segarkan data realtime"
                             class="rounded-xl border border-[#E8DCC4] bg-white px-3 py-1.5 text-xs font-bold text-[#123F36] hover:bg-[#F9F7F2] transition">
                         Segarkan
@@ -280,5 +285,54 @@
         </main>
     </div>
 
+    <script>
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        document.getElementById('btn-enable-push')?.addEventListener('click', async () => {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+                alert('Browser ini tidak mendukung Push Notification (gunakan localhost atau HTTPS).');
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                alert('Izin notifikasi ditolak.');
+                return;
+            }
+
+            const registration = await navigator.serviceWorker.register('/sw.js');
+            await navigator.serviceWorker.ready;
+
+            const vapidPublicKey = "{{ config('webpush.vapid.public_key') }}";
+            const subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+            });
+
+            const res = await fetch("{{ route('push.subscribe') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify(subscription)
+            });
+
+            if (res.ok) {
+                alert('Notifikasi reservasi aktif di perangkat ini!');
+            } else {
+                alert('Gagal menyimpan subscription ke server.');
+            }
+        });
+    </script>
 </body>
 </html>

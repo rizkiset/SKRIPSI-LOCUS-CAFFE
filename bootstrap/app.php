@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'is_super_admin' => \App\Http\Middleware\IsSuperAdmin::class,
         ]);
+
+        $middleware->web(append: [
+            \App\Http\Middleware\CheckAdminIdleTimeout::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

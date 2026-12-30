@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Customer\ReservationController;
 use App\Http\Controllers\OperationalValidationController;
 use App\Http\Controllers\InvoiceDownloadController;
+use App\Http\Controllers\PushSubscriptionController;
 
 
 // Import Controller untuk Autentikasi
@@ -117,6 +118,10 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     // 5. Laporan Reservasi (URL: /admin/laporan, nama: admin.laporan.index)
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/cetak', [LaporanController::class, 'cetakPdf'])->name('laporan.cetak');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
 });
 
 
